@@ -50,7 +50,7 @@
   * **Pin 2 RJ45** (Solid Orange Wire) -> MAX485 Terminal **A**
   * **Pin 1 RJ45** (White-Orange Stripe Wire) -> MAX485 Terminal **B**
 
-> Detailed visual pinout diagrams and level shifter options are available in [HARDWARE_WIRING_DIAGRAM.md](HARDWARE_WIRING_DIAGRAM.md).
+> **Note:** If using a **3.3V RS485 transceiver** (e.g., `SP3485` / `MAX3485`), supply `VCC` from the `3.3V` pin and connect `RO`, `DI`, and `DE+RE` directly without a level shifter. Detailed visual pinout diagrams and 5V level-shifter options are available in [HARDWARE_WIRING_DIAGRAM.md](HARDWARE_WIRING_DIAGRAM.md).
 
 ---
 
@@ -85,6 +85,10 @@ espflash flash --port COMx --partition-table partitions.csv C:\esp-target\riscv3
 4. Enter your home Wi-Fi SSID and password, then click **"Save & Connect"**.
 5. The ESP32 joins your home Wi-Fi network and makes its real-time dashboard accessible at:
    👉 **`http://solar.local`** (or `http://solar`)
+
+### Changing or Resetting Wi-Fi
+* **Automatic Fallback (New Location / Unreachable Router / Wrong Password):** If the saved Wi-Fi network cannot be reached, the ESP32 retries **3 times** on boot and then **automatically falls back to SoftAP mode (`OpenSolarGateway-Setup`)**. Connect to `OpenSolarGateway-Setup`, open **`http://192.168.71.1`** (or `http://solar`), and save the new credentials to overwrite NVS.
+* **Manual Reset (While Connected to Existing Wi-Fi):** Open **`http://solar.local/setup`** in your browser and click **"Reset Wi-Fi Credentials"** (or send `POST /api/reset_wifi`). The gateway clears stored NVS credentials and restarts in `OpenSolarGateway-Setup` mode.
 
 ---
 
