@@ -28,8 +28,8 @@ This document is a visual pinout reference for wiring the **CORE-ESP32 (ESP32-C3
 │ Pin 13: IO08                 │               │ Pin 13: 3.3V         │
 │ Pin 14: IO09 (BOOT)          │               │ Pin 14: GND          │
 │ Pin 15: +5V                  │ ──> VCC (5V)  │ Pin 15: PWR          │
-│ Pin 16: GND                  │               │ Pin 16: +5V          │
 └──────────────────────────────┘               └──────────────────────┘
+    [GND] pad          [+5V] pad  (square test pads below pin 15)
                       ┌───────────────────┐
                       │    [ USB-C ]      │
                       └───────────────────┘
