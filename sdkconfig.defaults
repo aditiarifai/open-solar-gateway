@@ -1,24 +1,24 @@
-# Konfigurasi ESP-IDF untuk Rust
+# ESP-IDF Configuration for Open Solar Gateway (Rust / ESP32-C3)
 CONFIG_ESP_MAIN_TASK_STACK_SIZE=16384
 CONFIG_ESP_SYSTEM_EVENT_TASK_STACK_SIZE=4096
 CONFIG_PTHREAD_STACK_MIN=4096
 
-# Ukuran Flash ESP32-C3 Super Mini adalah 4MB
+# 4MB SPI Flash for ESP32-C3
 CONFIG_ESPTOOLPY_FLASHSIZE_4MB=y
 CONFIG_ESPTOOLPY_FLASHSIZE="4MB"
 
-# Gunakan Custom Partition Table dengan Partisi Telemetry 1MB
+# Custom Partition Table with 1MB Telemetry Ring Buffer
 CONFIG_PARTITION_TABLE_CUSTOM=y
 CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="C:/esp-target/partitions.csv"
 CONFIG_PARTITION_TABLE_FILENAME="C:/esp-target/partitions.csv"
 
-# Optimasi UART buffer
+# UART ISR in IRAM for reliable RS485 Modbus RTU timing
 CONFIG_UART_ISR_IN_IRAM=y
 
-# Wajib untuk ESP32-C3 SuperMini (Native USB Serial/JTAG pada port USB Type-C)
+# Native USB Serial/JTAG console on ESP32-C3 USB-C port
 CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG=y
 
-# Bluetooth Low Energy (NimBLE) + Wi-Fi Coexistence untuk JK Smart BMS
+# Bluetooth Low Energy (NimBLE) + Wi-Fi Coexistence for JK Smart BMS
 CONFIG_BT_ENABLED=y
 CONFIG_BT_BLUEDROID_ENABLED=n
 CONFIG_BT_NIMBLE_ENABLED=y
@@ -26,6 +26,6 @@ CONFIG_BT_NIMBLE_ROLE_CENTRAL=y
 CONFIG_BT_NIMBLE_ROLE_OBSERVER=y
 CONFIG_ESP_COEX_SW_COEXIST_ENABLE=y
 
-# Perbesar batas header & URI HTTP server agar Captive Portal Android/iOS tidak error 431
+# Increase HTTP server header & URI limits so Android/iOS Captive Portals do not hit HTTP 431
 CONFIG_HTTPD_MAX_REQ_HDR_LEN=2048
 CONFIG_HTTPD_MAX_URI_LEN=512

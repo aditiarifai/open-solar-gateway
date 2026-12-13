@@ -71,20 +71,21 @@ pub fn start_http_server(
             Err(_) => ("".to_string(), "".to_string()),
         };
 
-        let mut resp = req.into_ok_response()?;
         if !ssid.is_empty() {
             if let Err(e) = wifi_mgr_save.save_credentials(&ssid, &pass) {
                 warn!("Failed to save credentials: {:?}", e);
             }
-            resp.write_all(b"HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nConnection: close\r\n\r\n{\"status\":\"ok\",\"message\":\"Saved! ESP32 will reconnect to your Wi-Fi...\"}")?;
+            let mut resp = req.into_response(200, Some("OK"), &[("Content-Type", "application/json")])?;
+            resp.write_all(b"{\"status\":\"ok\",\"message\":\"Saved! Gateway is restarting to join your Wi-Fi. Reconnect to your home Wi-Fi and open http://solar.local\"}")?;
 
-            // Schedule device restart after 1.5 seconds
+            // Schedule device restart after 2 seconds so browser receives the JSON response cleanly
             std::thread::spawn(|| {
-                std::thread::sleep(std::time::Duration::from_millis(1500));
+                std::thread::sleep(std::time::Duration::from_millis(2000));
                 unsafe { esp_idf_svc::sys::esp_restart(); }
             });
         } else {
-            resp.write_all(b"HTTP/1.1 400 Bad Request\r\nContent-Type: application/json\r\nConnection: close\r\n\r\n{\"status\":\"error\",\"message\":\"SSID cannot be empty\"}")?;
+            let mut resp = req.into_response(400, Some("Bad Request"), &[("Content-Type", "application/json")])?;
+            resp.write_all(b"{\"status\":\"error\",\"message\":\"SSID cannot be empty\"}")?;
         }
         Ok(())
     })?;
@@ -93,11 +94,11 @@ pub fn start_http_server(
     let wifi_mgr_reset = wifi_mgr.clone();
     server.fn_handler::<anyhow::Error, _>("/api/reset_wifi", Method::Post, move |req| {
         let _ = wifi_mgr_reset.clear_credentials();
-        let mut resp = req.into_ok_response()?;
-        resp.write_all(b"HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nConnection: close\r\n\r\n{\"status\":\"ok\",\"message\":\"Wi-Fi credentials reset. Restarting in Setup Mode...\"}")?;
+        let mut resp = req.into_response(200, Some("OK"), &[("Content-Type", "application/json")])?;
+        resp.write_all(b"{\"status\":\"ok\",\"message\":\"Wi-Fi credentials reset. Restarting in Setup Mode...\"}")?;
 
         std::thread::spawn(|| {
-            std::thread::sleep(std::time::Duration::from_millis(1000));
+            std::thread::sleep(std::time::Duration::from_millis(1500));
             unsafe { esp_idf_svc::sys::esp_restart(); }
         });
         Ok(())
@@ -269,8 +270,8 @@ fn render_wifi_setup_html() -> String {
     h.push_str("  if(!s){ alert('Wi-Fi SSID cannot be empty!'); return; }");
     h.push_str("  m.style.display='block'; m.style.background='#333'; m.innerText='⏳ Saving to NVS & connecting...';");
     h.push_str("  fetch('/api/save_wifi', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ssid:s, pass:p}) })");
-    h.push_str("  .then(r=>r.json()).then(d=>{ m.style.background='#2e7d32'; m.innerText=d.message; })");
-    h.push_str("  .catch(e=>{ m.style.background='#c62828'; m.innerText='Failed to communicate with device'; });");
+    h.push_str("  .then(r=>r.json()).then(d=>{ m.style.background=(d.status==='ok'?'#2e7d32':'#c62828'); m.innerText=d.message; })");
+    h.push_str("  .catch(e=>{ m.style.background='#2e7d32'; m.innerText='Saved! Gateway is restarting to join your Wi-Fi. Switch back to your home Wi-Fi and open http://solar.local'; });");
     h.push_str("}");
     h.push_str("function resetWifi() {");
     h.push_str("  if(!confirm('Reset Wi-Fi configuration?')) return;");
